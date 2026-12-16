@@ -5,7 +5,7 @@ from logging import getLogger, DEBUG, INFO, StreamHandler, Formatter
 from urllib.request import urlopen, Request
 from urllib.error import URLError
 from ip_set import IPSet, IPSets, get_client
-from parsers import get_parser, get_key
+from parsers import get_parser
 
 
 BUCKET_NAME = environ.get('BUCKET_NAME')
@@ -25,16 +25,11 @@ def get_file_from_s3(bucket_name: str, file_key: str):
         logger.error(f"S3からファイルを取得に失敗しました: {file_key}: {e}")
         return None
 
+
 # 指定されたURLからIPアドレスのリストを取得する
-
-
-def get_ip_prefixes(url: str, parser: str=False):
+def get_ip_prefixes(url: str, parser: str='default'):
     if parser:
-        parser = get_parser(parser)
-        key = get_key(parser)
-    else:
-        parser = None
-        key = None
+        parser = get_parser(parser) if parser else get_parser('default')
     logger.info(f"IPアドレスの一覧を取得します: {url}")
     request = Request(
         url, headers={"User-Agent": "curl/8.7.1", "Accept": "*/*"})
@@ -42,11 +37,9 @@ def get_ip_prefixes(url: str, parser: str=False):
         logger.info(f"URL: {url} からIPアドレスの一覧を取得します")
         with urlopen(request) as response:
             logger.info(f"URL: {url} からIPアドレスの一覧を取得しました parser={parser}")
-            prefixes = json.loads(response.read().decode(
-                'utf-8')).get(key, [])
-            logger.info(f"IPアドレスの一覧を取得しました: {prefixes}")
-            if parser:
-                prefixes = parser(prefixes)
+            prefixes = parser(json.loads(response.read().decode(
+                'utf-8')))
+            logger.info(f"IPアドレスの一覧を取得しました: 含まれるCIDRの数={len(prefixes)}")
             return prefixes
     except URLError as e:
         logger.error(f"IPアドレスの一覧の取得に失敗しました: {url}: {e}")
@@ -98,7 +91,6 @@ def main():
                 logger.info(f"URL: {item.get('url')} parser={item.get('parser')}")
                 prefixes.extend(get_ip_prefixes(item.get('url'), item.get('parser')))
             continue
-        logger.info(f"IPアドレスの一覧を取得しました: {prefixes}")
         ip_set = ip_sets.get(name=name, as_dict=False)
         if not ip_set:
             logger.error(f"IPセット {name}が見つかりませんでした")
