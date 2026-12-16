@@ -1,0 +1,12 @@
+{
+    "perplexityBot": "https://www.perplexity.ai/perplexitybot.json",
+    "perplexityUser": "https://www.perplexity.ai/perplexity-user.json",
+    "appleBot": "https://search.developer.apple.com/applebot.json",
+    "duckAssistBot": "https://duckduckgo.com/duckassistbot.json",
+    "duckDuckBot": "https://duckduckgo.com/duckduckbot.json",
+    "claudeBot": "https://claude.com/crawling/bots.json",
+    "ahrefsBot": [
+        {"url": "https://api.ahrefs.com/v3/public/crawler-ip-ranges"},
+        {"url": "https://api.ahrefs.com/v3/public/crawler-ips", "parser": "ahrefs"}
+    ]    
+}
