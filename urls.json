@@ -8,4 +8,5 @@
     "ahrefsBot": [
         {"url": "https://api.ahrefs.com/v3/public/crawler-ip-ranges"},
         {"url": "https://api.ahrefs.com/v3/public/crawler-ips","parser": "ahrefs"}
-    ]    }
+    ]    
+}

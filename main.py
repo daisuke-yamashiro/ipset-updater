@@ -29,7 +29,7 @@ def get_file_from_s3(bucket_name: str, file_key: str):
 # 指定されたURLからIPアドレスのリストを取得する
 def get_ip_prefixes(url: str, parser: str='default'):
     if parser:
-        parser = get_parser(parser) if parser else get_parser('default')
+        parser = get_parser(parser)
     logger.info(f"IPアドレスの一覧を取得します: {url}")
     request = Request(
         url, headers={"User-Agent": "curl/8.7.1", "Accept": "*/*"})
@@ -82,14 +82,14 @@ def main():
     if not urls:
         logger.error(f"URLリストの取得に失敗しました:")
         return
-    for name, url in urls.items():
+    for name,  in urls.items():
         prefixes = []
         if isinstance(url, list):
             print(url)
             for item in url:
                 print(f"item={item}")
-                logger.info(f"URL: {item.get('url')} parser={item.get('parser')}")
-                prefixes.extend(get_ip_prefixes(item.get('url'), item.get('parser')))
+                logger.info(f"URL: {item.get('url')} parser={item.get('parser','default')}")
+                prefixes.extend(get_ip_prefixes(item.get('url'), item.get('parser','default')))
             continue
         ip_set = ip_sets.get(name=name, as_dict=False)
         if not ip_set:
